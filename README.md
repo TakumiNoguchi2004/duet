@@ -1,6 +1,6 @@
 # DuET: Dual-axis Equivariant Transformer
 
-> **Draft (2026-12-25).** Single-seed results.
+> **Work in progress.** This is a preliminary report (December 2026). Experiments are ongoing, and the results may change.
 
 **TL;DR**: In weight space learning, accounting for permutation symmetries is important because the rows and columns of weight matrices have no inherent order. We propose the Dual-axis Equivariant Transformer (DuET), composed only of operations that commute with independent permutations of the rows and columns of the input weight matrix. We further introduce a permutation-equivariant input embedding that incorporates the relationships between rows and between columns. Through contrastive learning on CLIP weights, DuET learns representations from which the weight matrix type, the encoder (image or text) and the layer depth can be predicted, without supervision on these attributes.
 
