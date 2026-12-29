@@ -61,7 +61,7 @@ We examine what DuET can learn about neural networks through contrastive learnin
 
 #### Experimental setup
 
-- **Dataset:** For contrastive learning, we use the [LAION scaling-law model collection](https://arxiv.org/abs/2506.04598), which contains more than 4,600 training runs that vary in training data, number of training samples, and hyperparameters. The collection does not include widely used checkpoints such as OpenAI CLIP, so these can be reserved for testing and analysis. From this collection, we use 324 training runs of ViT-S CLIP models, each trained on at least 30M samples, and split them by run into 229 for training, 45 for validation, and 50 for testing.
+- **Dataset:** For contrastive learning, we use the [LAION scaling-law model collection](https://arxiv.org/abs/2506.04598), which contains more than 4,600 training runs that vary in training data, number of training samples, and hyperparameters. The collection does not include widely used checkpoints such as OpenAI CLIP, so these can be reserved for testing and analysis. From this collection, we use 324 training runs of ViT-S CLIP models, each trained on at least 30M samples ([list](data/clip_runs.csv)), and split them by run into 229 for training, 45 for validation, and 50 for testing.
 - **Input:** Each input is a single query, key, value, or output projection weight matrix (384 × 384) from either encoder. During training, each input is a random subset of 128–384 rows and columns of the weight matrix; test weight matrices are used whole.
 - **Scaling:** The two settings differ in whether differences in magnitude between weight matrices are kept. *Constant*: $s$ is one constant for the whole dataset (the RMS over 400 training weight matrices), so differences in magnitude between weight matrices are kept. *RMS*: $s$ is the RMS of each weight matrix, so every input has unit RMS and these differences are removed. During training, one of the two is chosen at random for each weight matrix; results are reported for both.
 - **Input embedding:** We compare the pointwise and relationship-based embeddings.
@@ -178,6 +178,73 @@ We classify MNIST images whose rows and columns are randomly permuted, treating 
 | DuET (relationship-based) | 2.05M | Permuted | 91.62 |
 
 Table 5 shows that DuET achieves an accuracy of about 92% on permuted MNIST, substantially higher than the CNN (42.20%). The relationship-based embedding does not improve accuracy over the pointwise embedding on this task.
+
+## Code
+
+The code reproduces all tables and figures of this report. Install the dependencies with `pip install -r requirements.txt`. The training and evaluation scripts require a CUDA GPU; our runs used one GPU with 32 GB of memory (`--chunk` reduces the memory usage of Experiments 1 and 2).
+
+```python
+import torch
+from duet import DuET
+
+encoder = DuET(c=128, depth=4, embedding="relationship")
+H = torch.randn(2, 384, 256)   # two scaled weight matrices of any shape
+E = encoder(H)                 # (2, 384, 256, 128)
+```
+
+### Checkpoints
+
+The checkpoints of all models in this report are available on [Hugging Face](https://huggingface.co/TakumiNoguchi/duet) and can be used in place of `runs/<name>/best.safetensors` in the evaluation commands below:
+
+```bash
+hf download TakumiNoguchi/duet --local-dir checkpoints
+```
+
+```python
+from duet import load_model
+
+model, info = load_model("checkpoints/contrastive_relationship.safetensors")
+W = torch.randn(1, 384, 384) * info["scale"]   # a weight matrix
+features = model.features(W / info["scale"])   # (1, 1024), constant scaling
+```
+
+### CLIP weights
+
+The CLIP weights are not included in this repository. [data/clip_runs.csv](data/clip_runs.csv) lists the 324 training runs of Experiments 1 and 2 with their split, architecture, training data, number of training samples, and checkpoint epoch. The following command downloads the query, key, value, and output projection weights of these runs from the [LAION collection on Hugging Face](https://huggingface.co/laion/scaling-laws-for-comparison) (about 18 GB of traffic, 9 GB on disk):
+
+```bash
+python scripts/prepare_clip_weights.py --out weights
+```
+
+### Experiment 1
+
+```bash
+python scripts/train_contrastive.py --embedding relationship --out runs/contrastive_relationship
+python scripts/eval_contrastive.py --checkpoint runs/contrastive_relationship/best.safetensors --out results/contrastive_relationship
+python scripts/eval_contrastive.py --untrained --tasks probing --out results/contrastive_untrained
+```
+
+`--embedding` is `pointwise` or `relationship`. For the ablation study, (a) is `relationship`, (b) `relationship_no_weight`, (c) `relationship_ffn`, and (d) `relationship_ffn_no_weight`; we used `--chunk 2` for (c) and (d).
+
+### Experiment 2
+
+```bash
+python scripts/train_reconstruction.py --embedding relationship --out runs/reconstruction_relationship
+python scripts/eval_reconstruction.py --checkpoint runs/reconstruction_relationship/best.safetensors --out results/reconstruction_relationship
+python scripts/plot_reconstruction.py --checkpoint runs/reconstruction_relationship/best.safetensors --results results/reconstruction_relationship --out figure2.png
+```
+
+### Experiment 3
+
+MNIST is downloaded automatically.
+
+```bash
+python scripts/train_mnist.py --model duet --embedding pointwise --out runs/mnist_duet_pointwise
+python scripts/train_mnist.py --model duet --embedding relationship --out runs/mnist_duet_relationship
+python scripts/train_mnist.py --model cnn --images permuted --out runs/mnist_cnn_permuted
+python scripts/train_mnist.py --model cnn --images original --out runs/mnist_cnn_original
+python scripts/plot_mnist.py --duet runs/mnist_duet_relationship/test.jsonl --cnn runs/mnist_cnn_permuted/test.jsonl --out figure1.png
+```
 
 ## Future work
 
