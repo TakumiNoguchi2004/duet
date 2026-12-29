@@ -6,7 +6,7 @@
 
 ![MNIST test images, the permuted images given to the models, and the predictions of DuET and the CNN](assets/permuted_mnist.png)
 
-**Figure 1.** *MNIST with randomly permuted rows and columns, a simple benchmark for permutation equivariance ([Experiment 3](#experiment-3-row--and-column-permuted-mnist)). Examples that DuET classifies correctly, and the predictions of a CNN on them.*
+**Figure 1.** MNIST with randomly permuted rows and columns, a simple benchmark for permutation equivariance ([Experiment 3](#experiment-3-row--and-column-permuted-mnist)). Examples that DuET classifies correctly, and the predictions of a CNN on them.
 
 ## Method
 
@@ -74,7 +74,7 @@ We examine what DuET can learn about neural networks through contrastive learnin
 
 The query is one weight matrix of a test run. The gallery contains, from each of the 50 test runs, the weight matrix in a given relation to the query: the same type in the next layer (Layer +1), the same type 8 layers deeper (Layer +8), the key or output weight matrix of the same layer (Q → K, Q → O), or the weight matrix of the same type and layer in the other encoder of the CLIP pair (Image ↔ text). R@1 is the fraction of queries whose nearest gallery weight matrix comes from the same run; random retrieval yields 0.02.
 
-**Table 1.** *Same-run weight matrix retrieval on CLIP models under two input scaling settings (R@1).*
+**Table 1.** Same-run weight matrix retrieval on CLIP models under two input scaling settings (R@1).
 
 | Method | Scale | Layer +1 | Layer +8 | Q → K | Q → O | Image ↔ text |
 |---|---|---|---|---|---|---|
@@ -89,7 +89,7 @@ Table 1 shows that DuET retrieves weight matrices from the same training run acr
 
 We evaluate the learned representations using linear probes on the frozen 1024-dimensional readout features. We report test accuracy; *Depth ordering* is the fraction of pairs of weight matrices of the same type, from the same encoder and training run, for which the probe correctly predicts which one is in the deeper layer.
 
-**Table 2.** *Linear probing of weight matrix type, image or text encoder, and relative layer depth (accuracy).*
+**Table 2.** Linear probing of weight matrix type, image or text encoder, and relative layer depth (accuracy).
 
 | Method | Scale | Weight matrix type | Image / text | Depth ordering |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Table 3 compares the following variants of the input embedding with constant sca
 - **(c)** (a) with a feed-forward network applied to the relationships, $D \leftarrow D+\mathrm{FFN}(\mathrm{LN}(D))$ for $D^r$ and $D^c$ (channels $128 \to 512 \to 128$).
 - **(d)** (c) without the first term $H_{ij}$.
 
-**Table 3.** *Ablation study of the relationship-based input embedding on same-run retrieval (R@1, constant scaling).*
+**Table 3.** Ablation study of the relationship-based input embedding on same-run retrieval (R@1, constant scaling).
 
 | Input embedding | Layer +1 | Layer +8 | Q → K | Q → O | Image ↔ text |
 |---|---|---|---|---|---|
@@ -140,7 +140,7 @@ With potential applications in [Weight-Space Programming (WSP)](https://rikiyat.
 
 #### Results
 
-**Table 4.** *Weight reconstruction under four masking patterns and two input scaling settings ($R^2$).*
+**Table 4.** Weight reconstruction under four masking patterns and two input scaling settings ($R^2$).
 
 | Method | Scale | Random 2% | Row | Column | Block |
 |---|---|---|---|---|---|
@@ -153,7 +153,7 @@ Table 4 shows that DuET partially reconstructs randomly masked weights and maske
 
 ![Masked input, ground truth, and prediction of DuET for four weight matrices](assets/masked_reconstruction.png)
 
-**Figure 2.** *Examples of block reconstruction by DuET for query, key, value, and output projection weight matrices ($W^Q$, $W^K$, $W^V$, $W^O$), selected from the test examples with the highest $R^2$. The input is the whole 384 × 384 weight matrix; each panel shows only the 40 × 40 region around the masked block (black frame). MSE and $R^2$ are computed over the masked weights.*
+**Figure 2.** Examples of block reconstruction by DuET for query, key, value, and output projection weight matrices ($W^Q$, $W^K$, $W^V$, $W^O$), selected from the test examples with the highest $R^2$. The input is the whole 384 × 384 weight matrix; each panel shows only the 40 × 40 region around the masked block (black frame). MSE and $R^2$ are computed over the masked weights.
 
 ### Experiment 3: Row- and column-permuted MNIST
 
@@ -168,7 +168,7 @@ We classify MNIST images whose rows and columns are randomly permuted, treating 
 
 #### Results
 
-**Table 5.** *Classification of original and row- and column-permuted MNIST images (accuracy, %).*
+**Table 5.** Classification of original and row- and column-permuted MNIST images (accuracy, %).
 
 | Method | Parameters | Images | Test accuracy |
 |---|---|---|---|
