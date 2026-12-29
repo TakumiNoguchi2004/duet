@@ -7,6 +7,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from duet import EMBEDDINGS, ContrastiveModel, DuET
+from duet.model import MatrixNorm
 from duet.masking import MASK_TYPES, make_mask
 
 
@@ -47,3 +48,11 @@ def test_masking(embedding, mask_type):
 def test_empty_mask_equals_unmasked_embedding():
     masked, H = EMBEDDINGS["relationship"](8, masked=True), torch.randn(2, 12, 10)
     assert torch.allclose(masked(H, torch.zeros_like(H, dtype=torch.bool)), masked(H))
+
+
+def test_matrix_norm():
+    norm, x = MatrixNorm(3), torch.randn(2, 4, 5, 3, requires_grad=True)
+    norm.scale.data, norm.bias.data = torch.randn(3), torch.randn(3)
+    expected = torch.nn.functional.layer_norm(x, x.shape[1:], eps=norm.eps) * norm.scale + norm.bias
+    assert torch.allclose(norm(x), expected)
+    assert torch.autograd.gradcheck(lambda x, *_: norm(x), (x, norm.scale, norm.bias))
